@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Classic Myanmar Poetry</title>
+<style>
+body { font-family:"Times New Roman","Myanmar Text",serif; background:#faf9f6; color:#1c2a3a; margin:0; line-height:1.8; transition: background 0.4s,color 0.4s;}
+body.dark { background:#1c2a3a; color:#faf9f6; }
+
+header { background:#f4ede1 url('https://www.transparenttextures.com/patterns/aged-paper.png'); padding:2rem; text-align:center; border-bottom:3px solid #c5a46d; }
+header h1 { margin:0; color:#5a3e2b; }
+nav { margin-top:1rem; }
+nav a { margin:0 1rem; text-decoration:none; font-weight:bold; color:inherit; }
+nav a:hover { color:#c5a46d; }
+.toggle-dark { margin-top:1rem; padding:0.5rem 1rem; border:none; border-radius:8px; background:#c5a46d; color:#fff; cursor:pointer; font-weight:bold; }
+.toggle-dark:hover { transform:scale(1.05); }
+
+.search-bar, .filter-bar { margin:1rem auto; max-width:500px; display:flex; gap:0.5rem; }
+.search-bar input, .filter-bar select { flex:1; padding:0.5rem; border:2px solid #c5a46d; border-radius:8px; font-size:1rem; }
+
+.poem, .feature, .favorites, .add-poem { max-width:800px; margin:2rem auto; padding:1.5rem; background:#fff; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.05);}
+.poem { border:2px solid #d2b48c; background:#fffaf0; transition:transform 0.3s, box-shadow 0.3s; }
+.poem:hover { transform:translateY(-5px); box-shadow:0 8px 20px rgba(0,0,0,0.15);}
+.poem h2 { text-align:center; color:#5a3e2b; margin:0 0 0.5rem 0; }
+.poem-meta { text-align:center; font-size:0.9rem; color:#666; margin-bottom:0.5rem; }
+.poem p { font-size:1.1rem; line-height:1.8; text-align:justify; }
+
+.favorite-btn, .copy-btn { margin:0.3rem; padding:0.4rem 0.8rem; background:#c5a46d; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:bold;}
+.favorite-btn.active { background:#5a3e2b;}
+.favorite-btn:hover, .copy-btn:hover { transform:scale(1.05); }
+
+.like-btn { margin:0.3rem; padding:0.4rem 0.8rem; background:#4caf50; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:bold;}
+.like-btn.active { background:#388e3c;}
+.like-btn:hover { transform:scale(1.05); }
+
+.rating-bar-container { background:#eee; border-radius:10px; height:16px; width:100%; overflow:hidden; margin-top:0.5rem; }
+.rating-bar-fill { height:100%; width:0%; background:linear-gradient(90deg,#ff4d4d,#ffc107,#4caf50); transition:width 0.4s ease;}
+.rating-summary { margin-top:0.3rem; font-size:0.9rem; color:#444;}
+.rate-buttons { display:flex; gap:0.3rem; margin-top:0.4rem;}
+.rate-buttons button { flex:1; padding:0.4rem; border:1px solid #c5a46d; border-radius:6px; cursor:pointer; background:#fff;}
+.rate-buttons button:hover { background:#c5a46d; color:#fff; }
+
+.add-poem form { display:flex; flex-direction:column; gap:0.5rem; }
+.add-poem input, .add-poem select, .add-poem textarea, .add-poem button { padding:0.5rem; border-radius:8px; border:2px solid #c5a46d; font-size:1rem; }
+.add-poem button:hover { background:#5a3e2b; color:#fff; transform:scale(1.05); }
+
+#toast { position:fixed; bottom:1rem; right:1rem; background:#333; color:#fff; padding:0.7rem 1rem; border-radius:8px; display:none; z-index:9999;}
+footer { margin-top:3rem; padding:2rem; text-align:center; background:#f4ede1 url('https://www.transparenttextures.com/patterns/aged-paper.png'); border-top:3px solid #c5a46d; color:#5a3e2b;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Poetry</h1>
+  <nav> ( Create By WaiYanMinKo )
+  </nav>
+  <button class="toggle-dark" onclick="toggleDark()">🌙 Dark Mode</button>
+</header>
+
+<!-- Search bar on top -->
+<div class="search-bar">
+  <input type="text" id="searchInput" placeholder="Search Poem.. ">
+</div>
+
+<div class="filter-bar">
+  <select id="categoryFilter">
+    <option value="all">ရှာချင်တဲ့ကဗျာအမျိုးစာများကိုဒီမှာရွေးပါ..</option>
+    <option value="love">💕 အချစ်</option>
+    <option value="nature">🌿 သဘာဝ</option>
+    <option value="philosophy">💔အဆွေး</option>
+   
+  </select>
+</div>
+
+<section class="feature">
+  <h2>📜 Poem of the Day</h2>
+  <p>လူဆိုတာအကျင့်ပါတတ်တယ်မဟုတ်လား..
+နွေးထွေးမှုတွေကအစ ချစ်ခြင်းမေတ္တာအဆုံး..
+ခဏလေးပဲရမှာဆိုရင်တော့ အစတည်းက မရတာကမှ
+ပိုကောင်းသေးတယ်...</p>
+</section>
+
+<section class="favorites">
+  <h2>⭐ Favorite Poems List </h2>
+  <ul id="favorite-list"></ul>
+</section>
+
+<section class="add-poem">
+  <h2>✍️ Submit New Poem </h2>
+  <form id="poemForm">
+    <input type="text" id="poemTitle" placeholder="Poem Title" required>
+    <input type="text" id="poemAuthor" placeholder="Writer" required>
+   Choose Poem Category
+    <select id="poemCategory">
+      <option value="love">💕 အချစ်</option>
+      <option value="nature">🌿 သဘာဝ</option>
+      <option value="philosophy">💔အဆွေး</option>
+      
+    </select>
+    <textarea id="poemContent" placeholder="Write Poem.. " rows="4" required></textarea>
+    <button type="submit">Submit Poem</button>
+    <p id="poemMessage" style="color:red; font-weight:bold;"></p>
+  </form>
+</section>
+
+<section id="poems">
+  <div class="poem" data-id="nan-nat-sin" data-title="နံနက်စဉ်" data-author="အောင်ကျော်သိန်း" data-category="nature">
+    <h2>နံနက်စဉ်</h2>
+    <div class="poem-meta">✍️ အောင်ကျော်သိန်း | 🌿 သဘာဝ</div>
+    <p>နံနက်စဉ် တိတ်ဆိတ်သော လေတိုက်သံထဲမှာ<br>ငြိမ်းချမ်းမှုကို ရှာဖွေဖတ်ရှုကြလော့...</p>
+
+    <div class="rating">
+      <div class="rating-bar-container"><div class="rating-bar-fill"></div></div>
+      <div class="rating-summary">0% (0 votes)</div>
+      <div class="rate-buttons">
+        <button data-value="1">1</button>
+        <button data-value="2">2</button>
+        <button data-value="3">3</button>
+        <button data-value="4">4</button>
+        <button data-value="5">5</button>
+      </div>
+    </div>
+
+    <button class="favorite-btn">⭐ Favorite</button>
+    <button class="copy-btn">📋 Copy</button>
+    <button class="like-btn">👍 Like (<span class="like-count">0</span>)</button>
+  </div>
+</section>
+
+<div id="toast"></div>
+<footer>© 2025 Classic Myanmar Poetry — Designed with love & tradition</footer>
+
+<script>
+// Dark mode
+function toggleDark(){ document.body.classList.toggle("dark"); }
+// Toast
+function showToast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.style.display="block"; setTimeout(()=>t.style.display="none",2000); }
+
+// Favorites
+const favoriteList=document.getElementById("favorite-list");
+let favorites=JSON.parse(localStorage.getItem("favorites"))||[];
+function renderFavorites(){ favoriteList.innerHTML=""; favorites.forEach(t=>{ let li=document.createElement("li"); li.textContent=t; favoriteList.appendChild(li);}); }
+function setupFavorite(btn){
+  const poem=btn.closest(".poem"); const title=poem.dataset.title;
+  if(favorites.includes(title)){btn.classList.add("active"); btn.textContent="❤️ Favorited";}
+  btn.addEventListener("click",()=>{
+    if(favorites.includes(title)){ favorites=favorites.filter(t=>t!==title); btn.classList.remove("active"); btn.textContent="⭐ Favorite"; showToast("Removed from favorites");}
+    else { favorites.push(title); btn.classList.add("active"); btn.textContent="❤️ Favorited"; showToast("Added to favorites");}
+    localStorage.setItem("favorites",JSON.stringify(favorites)); renderFavorites();
+  });
+}
+
+// Copy
+function setupCopy(poemDiv){
+  poemDiv.querySelector(".copy-btn").addEventListener("click",()=>{
+    navigator.clipboard.writeText(poemDiv.querySelector("p").innerText).then(()=>showToast("Copied!"));
+  });
+}
+
+// Ratings
+let ratings=JSON.parse(localStorage.getItem("ratings"))||{};
+let userRatings=JSON.parse(localStorage.getItem("userRatings"))||{};
+function saveRatings(){ localStorage.setItem("ratings",JSON.stringify(ratings)); localStorage.setItem("userRatings",JSON.stringify(userRatings)); }
+function updateRatingUI(poemDiv){
+  const id=poemDiv.dataset.id; const avg=ratings[id]?.count? ratings[id].sum/ratings[id].count:0;
+  const percent=Math.round((avg/5)*100);
+  poemDiv.querySelector(".rating-bar-fill").style.width=percent+"%";
+  poemDiv.querySelector(".rating-summary").textContent=`${percent}% (${ratings[id]?.count||0} votes)`;
+}
+function setupRating(poemDiv){
+  const id=poemDiv.dataset.id; if(!ratings[id]) ratings[id]={sum:0,count:0}; updateRatingUI(poemDiv);
+  poemDiv.querySelectorAll(".rate-buttons button").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const val=+btn.dataset.value; const prev=userRatings[id]||0;
+      if(prev){ ratings[id].sum=ratings[id].sum-prev+val; } else { ratings[id].sum+=val; ratings[id].count++; }
+      userRatings[id]=val; saveRatings(); updateRatingUI(poemDiv); showToast(`You rated ${val}/5`);
+    });
+  });
+}
+
+// Likes
+let likes=JSON.parse(localStorage.getItem("likes"))||{};
+let userLiked=JSON.parse(localStorage.getItem("userLiked"))||{};
+function saveLikesData(){ localStorage.setItem("likes",JSON.stringify(likes)); localStorage.setItem("userLiked",JSON.stringify(userLiked)); }
+function updateLikeUI(poemDiv){
+  const id=poemDiv.dataset.id; const count=likes[id]||0;
+  poemDiv.querySelector(".like-count").textContent=count;
+  const btn=poemDiv.querySelector(".like-btn");
+  if(userLiked[id]) btn.classList.add("active"); else btn.classList.remove("active");
+}
+function setupLike(poemDiv){
+  const id=poemDiv.dataset.id;
+  if(!likes[id]) likes[id]=0;
+  if(userLiked[id]===undefined) userLiked[id]=false;
+  updateLikeUI(poemDiv);
+  const btn=poemDiv.querySelector(".like-btn");
+  btn.addEventListener("click",()=>{
+    if(userLiked[id]){ likes[id]=Math.max(likes[id]-1,0); userLiked[id]=false; showToast(`You unliked ${poemDiv.dataset.title}`);}
+    else { likes[id]++; userLiked[id]=true; showToast(`You liked ${poemDiv.dataset.title}`);}
+    saveLikesData(); updateLikeUI(poemDiv);
+  });
+}
+
+// Search + Filter
+const searchInput=document.getElementById("searchInput");
+const categoryFilter=document.getElementById("categoryFilter");
+function filterPoems(){
+  const s=searchInput.value.toLowerCase();
+  const c=categoryFilter.value;
+  document.querySelectorAll(".poem").forEach(poem=>{
+    const title=poem.dataset.title.toLowerCase();
+    const author=poem.dataset.author.toLowerCase();
+    const cat=poem.dataset.category;
+    poem.style.display=((title.includes(s)||author.includes(s))&&(c==='all'||c===cat))?"block":"none";
+  });
+}
+searchInput.addEventListener("input",filterPoems);
+categoryFilter.addEventListener("change",filterPoems);
+
+// Add Poem
+document.getElementById("poemForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const title=document.getElementById("poemTitle").value.trim();
+  const author=document.getElementById("poemAuthor").value.trim();
+  const category=document.getElementById("poemCategory").value;
+  const content=document.getElementById("poemContent").value.trim();
+  if(!title||!author||!content){ document.getElementById("poemMessage").textContent="အားလုံးဖြည့်ပေးပါ!"; return; }
+  const sec=document.getElementById("poems");
+  const div=document.createElement("div");
+  div.classList.add("poem");
+  div.dataset.title=title; div.dataset.author=author; div.dataset.category=category; div.dataset.id=Date.now();
+  div.innerHTML=`<h2>${title}</h2>
+  <div class="poem-meta">✍️ ${author} | ${category==='love'?'💕 အချစ်':category==='nature'?'🌿 သဘာဝ':'💔 အဆွေး'}</div>
+  <p>${content.replace(/\n/g,"<br>")}</p>
+  <div class="rating">
+    <div class="rating-bar-container"><div class="rating-bar-fill"></div></div>
+    <div class="rating-summary">0% (0 votes)</div>
+    <div class="rate-buttons">
+      <button data-value="1">1</button>
+      <button data-value="2">2</button>
+      <button data-value="3">3</button>
+      <button data-value="4">4</button>
+      <button data-value="5">5</button>
+    </div>
+  </div>
+  <button class="favorite-btn">⭐ Favorite</button>
+  <button class="copy-btn">📋 Copy</button>
+  <button class="like-btn">👍 Like (<span class="like-count">0</span>)</button>`;
+  sec.appendChild(div);
+  setupFavorite(div.querySelector(".favorite-btn"));
+  setupCopy(div);
+  setupRating(div);
+  setupLike(div);
+  document.getElementById("poemForm").reset();
+  document.getElementById("poemMessage").textContent="✅ Summited Poem !";
+});
+
+// Initialize existing poems
+document.querySelectorAll(".poem").forEach(poemDiv=>{
+  setupFavorite(poemDiv.querySelector(".favorite-btn"));
+  setupCopy(poemDiv);
+  setupRating(poemDiv);
+  setupLike(poemDiv);
+});
+renderFavorites();
+</script>
+</body>
+</html>
